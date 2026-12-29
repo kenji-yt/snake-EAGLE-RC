@@ -45,7 +45,7 @@ rule make_read_classification_script:
 rule read_classification:
     input:
         script="results/eagle_rc/{sample}/classification_script.sh",
-                # Index the assemblies before classification: otherwise parallel EAGLE-RC jobs each write the .fai at the same time
+        # Index the assemblies before classification: otherwise parallel EAGLE-RC jobs each write the .fai at the same time
         fai=ancient(expand("results/renamed_assemblies/{progenitor}/renamed_{progenitor}_assembly.fa.fai", progenitor=PROGENITORS)),
     output:
         "results/logs/eagle_rc/classification/{sample}.log",

@@ -178,8 +178,11 @@ fi
 # Peak memory is the largest maximum resident set size of any job; '-' when not measured (jobs of a few seconds).
 echo "Per rule: number of jobs, wall time (total and longest job), CPU time (total) and peak memory." >> "${report}"
 printf "%-45s %5s %12s %12s %12s %14s\n" "rule" "jobs" "wall_total" "wall_max" "cpu_total" "peak_mem_MB" >> "${report}"
-for bench_dir in results/benchmarks/*/; do
-    [ -d "${bench_dir}" ] || continue
+# Only this workflow's rules: inside HEAL, all workflows write their benchmarks to results/benchmarks
+for rule_name in RNA_qualimap bismark_alignment bismark_genome_preparation_fa bwa_mem2 bwa_mem2_index change_classified_bam_filenames fastp_pe fastp_se index_renamed_assembly install_eagle make_read_classification_script multiqc_dir qualimap read_classification rename_assemblies restore_chromosome_names_classified_bams sort_ref_bams star_alignment star_index_genomes; do
+    bench_dir="results/benchmarks/${rule_name}/"
+    # Skip rules that did not run, and folders of jobs still running or that failed (Snakemake creates the folder when a job starts)
+    ls "${bench_dir}"*.tsv > /dev/null 2>&1 || continue
     awk -v rule="$(basename "${bench_dir}")" '
         function hms(x) { x = int(x + 0.5); return sprintf("%d:%02d:%02d", int(x / 3600), int((x % 3600) / 60), x % 60) }
         FNR == 1 { next }
