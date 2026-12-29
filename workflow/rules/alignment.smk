@@ -12,6 +12,22 @@ rule rename_assemblies:
         sed 's/^>/>UNQ_{wildcards.progenitor}_NME_/' {input} > {output}
         """
 
+rule index_renamed_assembly:
+    input:
+        "results/renamed_assemblies/{progenitor}/renamed_{progenitor}_assembly.fa"
+    output:
+        "results/renamed_assemblies/{progenitor}/renamed_{progenitor}_assembly.fa.fai"
+    log:
+        "results/logs/assembly_renaming/{progenitor}_faidx.log"
+    benchmark:
+        "results/benchmarks/index_renamed_assembly/{progenitor}.tsv",
+    conda:
+        "../envs/samtools.yaml"
+    shell:
+        """
+        samtools faidx {input} > {log} 2>&1
+        """
+
 ##########################
 # DNA alignment with BWA #
 ##########################
